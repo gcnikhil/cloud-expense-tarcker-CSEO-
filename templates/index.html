@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSEO - Cloud Subscription Expense Optimizer</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">☁️</span>
+                <span class="logo-text">CSEO</span>
+            </div>
+            <p class="logo-subtitle">Cloud Expense Optimizer</p>
+        </div>
+        
+        <ul class="nav-menu">
+            <li class="nav-item active" data-page="dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">Dashboard</span>
+            </li>
+            <li class="nav-item" data-page="resources">
+                <span class="nav-icon">📦</span>
+                <span class="nav-text">Resources</span>
+            </li>
+            <li class="nav-item" data-page="recommendations">
+                <span class="nav-icon">💡</span>
+                <span class="nav-text">Recommendations</span>
+            </li>
+            <li class="nav-item" data-page="alerts">
+                <span class="nav-icon">🚨</span>
+                <span class="nav-text">Alerts</span>
+            </li>
+            <li class="nav-item" data-page="users">
+                <span class="nav-icon">👥</span>
+                <span class="nav-text">Users</span>
+            </li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="api-status" id="apiStatus">
+                <span class="status-dot"></span>
+                <span>API Connected</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 id="pageTitle">Dashboard</h1>
+                <p class="header-subtitle" id="pageSubtitle">Overview of your cloud expenses</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-primary" onclick="refreshData()">
+                    🔄 Refresh
+                </button>
+                <span class="last-updated" id="lastUpdated">Last updated: --</span>
+            </div>
+        </header>
+
+        <!-- Dashboard Page -->
+        <section id="page-dashboard" class="page active">
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="card summary-card">
+                    <div class="card-icon blue">💰</div>
+                    <div class="card-content">
+                        <p class="card-label">Total Monthly Cost</p>
+                        <h2 class="card-value" id="totalCost">$0.00</h2>
+                    </div>
+                </div>
+                <div class="card summary-card">
+                    <div class="card-icon green">📦</div>
+                    <div class="card-content">
+                        <p class="card-label">Active Resources</p>
+                        <h2 class="card-value" id="activeResources">0</h2>
+                    </div>
+                </div>
+                <div class="card summary-card">
+                    <div class="card-icon yellow">💡</div>
+                    <div class="card-content">
+                        <p class="card-label">Pending Recommendations</p>
+                        <h2 class="card-value" id="pendingRecs">0</h2>
+                    </div>
+                </div>
+                <div class="card summary-card">
+                    <div class="card-icon red">💸</div>
+                    <div class="card-content">
+                        <p class="card-label">Potential Savings</p>
+                        <h2 class="card-value" id="potentialSavings">$0.00</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="card chart-card">
+                    <h3 class="card-title">Cost Trend (Last 30 Days)</h3>
+                    <div class="chart-container">
+                        <canvas id="costTrendChart"></canvas>
+                    </div>
+                </div>
+                <div class="card chart-card small">
+                    <h3 class="card-title">Cost by Provider</h3>
+                    <div class="chart-container">
+                        <canvas id="providerChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Recommendations -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Top Recommendations</h3>
+                    <a href="#" class="view-all" onclick="showPage('recommendations')">View All →</a>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Resource</th>
+                                <th>Type</th>
+                                <th>Action</th>
+                                <th>Priority</th>
+                                <th>Savings</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topRecommendationsTable">
+                            <tr><td colspan="6" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Resources Page -->
+        <section id="page-resources" class="page">
+            <!-- Filters -->
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <label>Provider:</label>
+                    <select id="filterProvider" onchange="loadResources()">
+                        <option value="">All Providers</option>
+                        <option value="AWS">AWS</option>
+                        <option value="Azure">Azure</option>
+                        <option value="GCP">GCP</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Status:</label>
+                    <select id="filterStatus" onchange="loadResources()">
+                        <option value="">All Status</option>
+                        <option value="running">Running</option>
+                        <option value="idle">Idle</option>
+                        <option value="stopped">Stopped</option>
+                        <option value="terminated">Terminated</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Type:</label>
+                    <select id="filterType" onchange="loadResources()">
+                        <option value="">All Types</option>
+                        <option value="VM">VM</option>
+                        <option value="Storage">Storage</option>
+                        <option value="Database">Database</option>
+                        <option value="Snapshot">Snapshot</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Cloud Resources</h3>
+                    <span class="record-count" id="resourceCount">0 resources</span>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Provider</th>
+                                <th>Region</th>
+                                <th>Status</th>
+                                <th>Monthly Cost</th>
+                                <th>Owner</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resourcesTable">
+                            <tr><td colspan="7" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommendations Page -->
+        <section id="page-recommendations" class="page">
+            <!-- Filters -->
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <label>Status:</label>
+                    <select id="filterRecStatus" onchange="loadRecommendations()">
+                        <option value="">All Status</option>
+                        <option value="pending" selected>Pending</option>
+                        <option value="applied">Applied</option>
+                        <option value="dismissed">Dismissed</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Priority:</label>
+                    <select id="filterRecPriority" onchange="loadRecommendations()">
+                        <option value="">All Priorities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Type:</label>
+                    <select id="filterRecType" onchange="loadRecommendations()">
+                        <option value="">All Types</option>
+                        <option value="stop">Stop</option>
+                        <option value="delete">Delete</option>
+                        <option value="downgrade">Downgrade</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="summary-cards small">
+                <div class="card summary-card mini">
+                    <div class="card-content">
+                        <p class="card-label">Total Pending</p>
+                        <h3 class="card-value" id="recPendingCount">0</h3>
+                    </div>
+                </div>
+                <div class="card summary-card mini">
+                    <div class="card-content">
+                        <p class="card-label">Potential Savings</p>
+                        <h3 class="card-value" id="recTotalSavings">$0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Cost-Saving Recommendations</h3>
+                    <span class="record-count" id="recCount">0 recommendations</span>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Resource</th>
+                                <th>Provider</th>
+                                <th>Action</th>
+                                <th>Priority</th>
+                                <th>Potential Savings</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recommendationsTable">
+                            <tr><td colspan="7" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alerts Page -->
+        <section id="page-alerts" class="page">
+            <!-- Email Status Banner -->
+            <div class="card email-config-banner" id="emailConfigBanner" style="margin-bottom: 20px; display: none;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div>
+                        <span id="emailStatusIcon">📧</span>
+                        <span id="emailStatusText">Email service status loading...</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="sendAllAlertEmails()">
+                        📨 Send All Alerts
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Cost Alerts</h3>
+                    <span class="record-count" id="alertCount">0 alerts</span>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Provider</th>
+                                <th>Alert Type</th>
+                                <th>Message</th>
+                                <th>Threshold</th>
+                                <th>Current</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alertsTable">
+                            <tr><td colspan="8" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Users Page -->
+        <section id="page-users" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Users & Accounts</h3>
+                    <span class="record-count" id="userCount">0 users</span>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Accounts</th>
+                                <th>Resources</th>
+                                <th>Monthly Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <tr><td colspan="5" class="loading">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Confirm Action</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content injected by JS -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" id="modalConfirmBtn" onclick="confirmModalAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# ============================================================================
+# CLOUD SUBSCRIPTION EXPENSE OPTIMIZER (CSEO) - PYTHON DEPENDENCIES
+# ============================================================================
+# 
+# Install all dependencies:
+#   pip install -r requirements.txt
+#
+# For virtual environment (recommended):
+#   python -m venv venv
+#   venv\Scripts\activate  (Windows)
+#   pip install -r requirements.txt
+#
+# ============================================================================
+
+# Database connector for MySQL
+mysql-connector-python==8.2.0
+
+# Web framework for REST API
+Flask==3.0.0
+
+# Cross-Origin Resource Sharing (for frontend integration)
+Flask-CORS==4.0.0
+
+# Environment variable management
+python-dotenv==1.0.0
+
+# Data analysis and manipulation (2.1.0+ has pre-built wheels for Python 3.12)
+pandas==2.1.4
