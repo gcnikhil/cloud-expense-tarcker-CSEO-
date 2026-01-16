@@ -1,31 +1,4 @@
-/* ============================================================================
-   CLOUD SUBSCRIPTION EXPENSE OPTIMIZER (CSEO) DATABASE
-   PHASE 2C: ADD USAGE METRICS FOR ALL RESOURCES
-   ============================================================================
-   
-   PROJECT: DBMS Academic Project
-   DATABASE: cseo_db
-   VERSION: 1.0
-   DATE: December 2024
-   
-   PURPOSE:
-   This script adds usage metrics for all 20 resources to enable waste 
-   detection and cost optimization recommendations. Metrics simulate 
-   real-world CPU/Memory utilization patterns.
-   
-   PREREQUISITES:
-   - Phase 1 (phase1_database_setup.sql) must be executed first
-   - Phase 2A (phase2a_add_users.sql) must be executed first
-   - Phase 2B (phase2b_add_resources.sql) must be executed first
-   
-   METRICS PATTERN:
-   - RUNNING resources: High CPU (60-85%), High Memory (55-75%), Recently active
-   - IDLE resources: Low CPU (0-8%), Low Memory (5-15%), Inactive for days
-   - STOPPED resources: Zero CPU/Memory, Inactive for weeks
-   
-============================================================================ */
 
--- Select the database
 USE `cseo_db`;
 
 /* ============================================================================
@@ -417,32 +390,4 @@ ORDER BY avg_cpu DESC;
 
 SELECT '=== PHASE 2C COMPLETED SUCCESSFULLY ===' AS 'Status';
 
-/* ============================================================================
-   END OF SCRIPT
-   
-   SUMMARY:
-   - Added usage metrics for all 20 resources
-   - Metrics reflect actual resource status (running/idle/stopped)
-   - Waste candidates identified by low CPU + days inactive
-   
-   METRICS BREAKDOWN:
-   - Active (>=60% CPU): Production resources in use
-   - Moderate (10-59% CPU): Resources with periodic usage
-   - Idle (<10% CPU): Potential waste candidates
-   
-   WASTE CANDIDATES IDENTIFIED (Low CPU + Inactive):
-   - backup-server (John) - 5% CPU, 2 days inactive
-   - log-bucket-2024 (John) - 0% CPU, 60 days inactive
-   - db-backup-snap (John) - 0% CPU, 30 days inactive
-   - old-test-vm (DevTeam) - 3% CPU, 5 days inactive
-   - azure-dev-vm (DevTeam) - 2% CPU, 4 days inactive
-   - old-logs-blob (DevTeam) - 0% CPU, 45 days inactive
-   - db-backup-old (DevTeam) - 0% CPU, 60 days inactive
-   - personal-dev-vm (Alex) - 4% CPU, 3 days inactive
-   - empty-bucket-old (Alex) - 0% CPU, 50 days inactive
-   - staging-server (DevTeam) - 0% CPU, 14 days inactive (stopped)
-   
-   NEXT STEPS:
-   - Phase 2D: Generate recommendations for waste candidates
-   - Phase 3: Create stored procedures for automated analysis
-============================================================================ */
+

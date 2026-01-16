@@ -1,20 +1,4 @@
-"""
-============================================================================
-CLOUD SUBSCRIPTION EXPENSE OPTIMIZER (CSEO) - USAGE ANALYSIS
-============================================================================
-
-This module analyzes cloud resource usage to detect waste and calculate
-potential savings. It identifies idle resources, calculates wasted costs,
-and generates actionable reports.
-
-Usage:
-    python analyze.py
     
-    Or import functions:
-    from analyze import find_idle_resources, calculate_wasted_cost
-
-============================================================================
-"""
 
 from datetime import datetime, timedelta
 from database import fetch_all, fetch_one
@@ -114,6 +98,7 @@ def calculate_wasted_cost(print_summary=True):
         print(f"   Idle Resources: {len(idle_resources)}")
     
     return total_waste
+
 
 
 # ============================================================================

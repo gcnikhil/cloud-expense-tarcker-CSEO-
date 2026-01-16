@@ -1,40 +1,4 @@
-/* ============================================================================
-   CLOUD SUBSCRIPTION EXPENSE OPTIMIZER (CSEO) DATABASE
-   ============================================================================
-   
-   PROJECT: DBMS Academic Project
-   DATABASE: cseo_db
-   VERSION: 1.0
-   DATE: December 2024
-   
-   PURPOSE:
-   This database tracks cloud resources across AWS, Azure, and GCP to detect
-   waste and recommend cost optimizations.
-   
-   NORMALIZATION EXPLANATION:
-   - Started with one table containing all data (User, Provider, Resources mixed)
-   - Applied 2NF: Separated Resources from Accounts to remove partial dependencies
-   - Applied 3NF: Separated Users and CloudProviders to eliminate transitive dependencies
-   - Result: 9 normalized tables with clear relationships
-   
-   TABLES (in creation order respecting foreign key dependencies):
-   1. User                 - System users
-   2. CloudProvider        - AWS, Azure, GCP providers
-   3. UserCloudAccount     - Links users to their cloud accounts
-   4. Resources            - Cloud resources (VMs, Storage, etc.)
-   5. UsageMetrics         - Resource utilization data
-   6. Recommendations      - Cost optimization suggestions
-   7. CostAlerts           - Budget threshold alerts
-   8. OptimizationHistory  - History of applied optimizations
-   9. CostHistory          - Daily cost tracking
-   
-============================================================================ */
 
-/* ============================================================================
-   SECTION 1: DATABASE CREATION
-============================================================================ */
-
--- Drop existing database if exists for clean setup
 DROP DATABASE IF EXISTS `cseo_db`;
 
 -- Create fresh database
@@ -42,13 +6,9 @@ CREATE DATABASE `cseo_db`
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
--- Select the database for use
+
 USE `cseo_db`;
 
-/* ============================================================================
-   SECTION 2: DROP EXISTING TABLES (for idempotent reruns)
-   Order: Reverse of creation order to respect foreign key constraints
-============================================================================ */
 
 DROP TABLE IF EXISTS `CostHistory`;
 DROP TABLE IF EXISTS `OptimizationHistory`;
@@ -60,15 +20,6 @@ DROP TABLE IF EXISTS `UserCloudAccount`;
 DROP TABLE IF EXISTS `CloudProvider`;
 DROP TABLE IF EXISTS `User`;
 
-/* ============================================================================
-   SECTION 3: CREATE TABLES
-============================================================================ */
-
-/* ----------------------------------------------------------------------------
-   TABLE 1: User
-   Purpose: Stores system user information
-   Normalization: Base entity, no dependencies - satisfies 3NF
----------------------------------------------------------------------------- */
 CREATE TABLE `User` (
   `UID` INT AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
@@ -81,12 +32,6 @@ CREATE TABLE `User` (
   UNIQUE KEY `uk_user_email` (`email`)
 ) ENGINE=InnoDB COMMENT='System users who manage cloud accounts';
 
-/* ----------------------------------------------------------------------------
-   TABLE 2: CloudProvider
-   Purpose: Stores cloud provider information (AWS, Azure, GCP)
-   Normalization: Separated from UserCloudAccount to eliminate transitive 
-                  dependency - provider details don't depend on user
----------------------------------------------------------------------------- */
 CREATE TABLE `CloudProvider` (
   `CPID` INT AUTO_INCREMENT,
   `name` VARCHAR(50) NOT NULL COMMENT 'Short name: AWS, Azure, GCP',
@@ -97,15 +42,7 @@ CREATE TABLE `CloudProvider` (
   PRIMARY KEY (`CPID`)
 ) ENGINE=InnoDB COMMENT='Cloud service providers (AWS, Azure, GCP)';
 
-/* ----------------------------------------------------------------------------
-   TABLE 3: UserCloudAccount
-   Purpose: Links users to their cloud provider accounts
-   Normalization: Junction table implementing M:N relationship between 
-                  User and CloudProvider, with additional account details
-   Foreign Keys:
-   - UID → User.UID (CASCADE delete: if user deleted, remove their accounts)
-   - CPID → CloudProvider.CPID (RESTRICT: prevent deleting providers in use)
----------------------------------------------------------------------------- */
+
 CREATE TABLE `UserCloudAccount` (
   `account_id` INT AUTO_INCREMENT,
   `UID` INT NOT NULL,
@@ -127,15 +64,6 @@ CREATE TABLE `UserCloudAccount` (
     ON DELETE RESTRICT
 ) ENGINE=InnoDB COMMENT='User cloud account credentials and settings';
 
-/* ----------------------------------------------------------------------------
-   TABLE 4: Resources
-   Purpose: Stores cloud resources (VMs, Storage, Databases, Snapshots)
-   Normalization: Separated from UserCloudAccount in 2NF to remove partial 
-                  dependencies - resource details depend only on resource_id
-   Foreign Keys:
-   - account_id → UserCloudAccount.account_id (CASCADE: delete resources with account)
-   - CPID → CloudProvider.CPID (RESTRICT: prevent orphan provider references)
----------------------------------------------------------------------------- */
 CREATE TABLE `Resources` (
   `resource_id` INT AUTO_INCREMENT,
   `account_id` INT NOT NULL,
@@ -159,14 +87,6 @@ CREATE TABLE `Resources` (
     ON DELETE RESTRICT
 ) ENGINE=InnoDB COMMENT='Cloud resources across all providers';
 
-/* ----------------------------------------------------------------------------
-   TABLE 5: UsageMetrics
-   Purpose: Stores resource utilization metrics (CPU, Memory, activity)
-   Normalization: Separated from Resources - metrics are time-series data
-                  that change frequently while resource info is static
-   Foreign Keys:
-   - resource_id → Resources.resource_id (CASCADE: delete metrics with resource)
----------------------------------------------------------------------------- */
 CREATE TABLE `UsageMetrics` (
   `metric_id` INT AUTO_INCREMENT,
   `resource_id` INT NOT NULL,
@@ -184,14 +104,6 @@ CREATE TABLE `UsageMetrics` (
     ON DELETE CASCADE
 ) ENGINE=InnoDB COMMENT='Resource utilization metrics for waste detection';
 
-/* ----------------------------------------------------------------------------
-   TABLE 6: Recommendations
-   Purpose: Stores cost optimization recommendations
-   Normalization: Separated entity - recommendations are generated based on
-                  metrics analysis but stored independently for tracking
-   Foreign Keys:
-   - resource_id → Resources.resource_id (CASCADE: delete recs with resource)
----------------------------------------------------------------------------- */
 CREATE TABLE `Recommendations` (
   `rec_id` INT AUTO_INCREMENT,
   `resource_id` INT NOT NULL,
@@ -211,15 +123,7 @@ CREATE TABLE `Recommendations` (
     ON DELETE CASCADE
 ) ENGINE=InnoDB COMMENT='Cost optimization recommendations';
 
-/* ----------------------------------------------------------------------------
-   TABLE 7: CostAlerts
-   Purpose: Stores budget threshold alerts for users
-   Normalization: Separated from User - alerts are transactional data
-                  with different lifecycle than user profile data
-   Foreign Keys:
-   - UID → User.UID (CASCADE: delete alerts with user)
-   - account_id → UserCloudAccount.account_id (CASCADE: delete alerts with account)
----------------------------------------------------------------------------- */
+
 CREATE TABLE `CostAlerts` (
   `alert_id` INT AUTO_INCREMENT,
   `UID` INT NOT NULL,
@@ -242,15 +146,6 @@ CREATE TABLE `CostAlerts` (
     ON DELETE CASCADE
 ) ENGINE=InnoDB COMMENT='Budget threshold and cost spike alerts';
 
-/* ----------------------------------------------------------------------------
-   TABLE 8: OptimizationHistory
-   Purpose: Tracks history of applied optimizations
-   Normalization: Audit table linking recommendations to actions taken
-   Foreign Keys:
-   - resource_id → Resources.resource_id (CASCADE: delete history with resource)
-   - rec_id → Recommendations.rec_id (SET NULL: keep history even if rec deleted)
-   - applied_by → User.UID (SET NULL: keep history even if user deleted)
----------------------------------------------------------------------------- */
 CREATE TABLE `OptimizationHistory` (
   `history_id` INT AUTO_INCREMENT,
   `resource_id` INT NOT NULL,
@@ -275,14 +170,6 @@ CREATE TABLE `OptimizationHistory` (
     ON DELETE SET NULL
 ) ENGINE=InnoDB COMMENT='History of applied cost optimizations';
 
-/* ----------------------------------------------------------------------------
-   TABLE 9: CostHistory
-   Purpose: Stores daily cost breakdown by category
-   Normalization: Time-series cost data separated from UserCloudAccount
-                  for efficient historical analysis and reporting
-   Foreign Keys:
-   - account_id → UserCloudAccount.account_id (CASCADE: delete history with account)
----------------------------------------------------------------------------- */
 CREATE TABLE `CostHistory` (
   `cost_id` INT AUTO_INCREMENT,
   `account_id` INT NOT NULL,
@@ -521,18 +408,3 @@ ORDER BY `date`;
 
 SELECT '=== DATABASE SETUP COMPLETED SUCCESSFULLY ===' AS 'Status';
 
-/* ============================================================================
-   END OF SCRIPT
-   
-   SUMMARY:
-   - Created database: cseo_db
-   - Created 9 tables following 3NF normalization
-   - Added indexes on frequently queried columns
-   - Inserted sample data for testing
-   - Verified setup with sample queries
-   
-   NEXT STEPS:
-   - Phase 2: Create stored procedures and functions
-   - Phase 3: Create views for reporting
-   - Phase 4: Implement triggers for automation
-============================================================================ */

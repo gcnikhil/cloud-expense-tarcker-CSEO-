@@ -1,28 +1,4 @@
-"""
-============================================================================
-CLOUD SUBSCRIPTION EXPENSE OPTIMIZER (CSEO) - FLASK API SERVER
-============================================================================
 
-This module provides RESTful API endpoints for the CSEO frontend dashboard.
-It serves data from the MySQL database and handles recommendation actions.
-
-Usage:
-    python app.py
-    
-    API will be available at: http://localhost:5000
-
-Endpoints:
-    GET  /api/summary                    - Dashboard summary stats
-    GET  /api/resources                  - List all resources (with filters)
-    GET  /api/resources/<id>             - Get single resource details
-    GET  /api/recommendations            - List recommendations (with filters)
-    POST /api/recommendations/<id>/apply - Apply a recommendation
-    GET  /api/cost-trend                 - Cost history for charts
-    GET  /api/alerts                     - List cost alerts
-    GET  /api/users                      - List users with summaries
-
-============================================================================
-"""
 
 from flask import Flask, jsonify, request, render_template
 from flask_cors import CORS
@@ -30,6 +6,7 @@ from datetime import datetime, timedelta
 from database import fetch_all, fetch_one, execute_query
 from config import HOURS_PER_MONTH
 from email_service import send_alert_email, send_test_email, EmailConfig
+from auth_routes import auth_bp  # Import auth blueprint
 
 
 # ============================================================================
@@ -38,6 +15,9 @@ from email_service import send_alert_email, send_test_email, EmailConfig
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for frontend requests
+
+# Register authentication blueprint
+app.register_blueprint(auth_bp, url_prefix='/api/auth')
 
 
 # ============================================================================
@@ -53,6 +33,17 @@ def index():
         HTML: The main dashboard page
     """
     return render_template('index.html')
+
+
+@app.route('/portal', methods=['GET'])
+def portal():
+    """
+    User portal for login, registration, and cloud account management.
+    
+    Returns:
+        HTML: The user portal page
+    """
+    return render_template('portal.html')
 
 
 @app.route('/api', methods=['GET'])

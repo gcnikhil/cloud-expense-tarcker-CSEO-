@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSEO - User Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --border-color: #334155;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        /* AUTH PAGE */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .auth-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+        
+        .auth-header { text-align: center; margin-bottom: 30px; }
+        .auth-logo { font-size: 48px; margin-bottom: 10px; }
+        .auth-title { font-size: 24px; font-weight: 600; }
+        .auth-subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 8px; }
+        
+        .auth-tabs {
+            display: flex;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 24px;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        
+        .auth-tab.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+        
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+        
+        .btn-primary:hover { background: #2563eb; }
+        .btn-primary:disabled { background: var(--border-color); cursor: not-allowed; }
+        
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .message.error {
+            background: rgba(239,68,68,0.1);
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+        }
+        
+        .message.success {
+            background: rgba(16,185,129,0.1);
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+        }
+        
+        /* DASHBOARD */
+        .dashboard { display: none; min-height: 100vh; }
+        .dashboard.active { display: flex; }
+        
+        .sidebar {
+            width: 260px;
+            background: var(--bg-secondary);
+            padding: 24px;
+            border-right: 1px solid var(--border-color);
+        }
+        
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+        
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .user-name { font-weight: 600; }
+        .user-email { font-size: 12px; color: var(--text-secondary); }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        .nav-item.logout { color: var(--accent-red); margin-top: auto; }
+        
+        .main-content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+        }
+        
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .page-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+        
+        /* CARDS */
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title { font-size: 18px; font-weight: 600; }
+        
+        .btn-small {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .btn-add {
+            background: var(--accent-green);
+            color: white;
+        }
+        
+        .btn-add:hover { background: #059669; }
+        
+        /* ACCOUNT CARDS */
+        .accounts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .account-card {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .account-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .provider-badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .provider-azure { background: #0078d4; }
+        .provider-aws { background: #ff9900; color: #000; }
+        .provider-gcp { background: #4285f4; }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+        
+        .status-active { background: rgba(16,185,129,0.2); color: var(--accent-green); }
+        .status-error { background: rgba(239,68,68,0.2); color: var(--accent-red); }
+        
+        .account-stats {
+            display: flex;
+            gap: 20px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        
+        .account-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .btn-delete {
+            background: transparent;
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-icon { font-size: 64px; margin-bottom: 16px; }
+        
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-overlay.active { display: flex; }
+        
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title { font-size: 20px; font-weight: 600; }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .modal-body { padding: 24px; }
+        
+        .provider-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        
+        .provider-tab {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .provider-tab.active {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            background: rgba(59,130,246,0.1);
+        }
+        
+        .provider-form { display: none; }
+        .provider-form.active { display: block; }
+        
+        .modal-footer {
+            padding: 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        
+        .btn-cancel {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .link { color: var(--accent-blue); text-decoration: none; }
+        .link:hover { text-decoration: underline; }
+        
+        /* PAGE SWITCHING */
+        .portal-page { display: none; }
+        .portal-page.active { display: block; }
+        
+        /* SUMMARY ROW */
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .summary-card-small {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .summary-icon { font-size: 32px; }
+        .summary-value { font-size: 24px; font-weight: 700; }
+        .summary-label { color: var(--text-secondary); font-size: 13px; }
+        
+        /* FILTER CARD */
+        .filter-card { border: 1px solid var(--border-color); }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+        }
+        
+        .filter-group {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 16px;
+        }
+        
+        .filter-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: color 0.2s;
+        }
+        
+        .checkbox-item:hover { color: var(--text-primary); }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-blue);
+            cursor: pointer;
+        }
+        
+        .checkbox-item input[type="checkbox"]:checked + span,
+        .checkbox-item:has(input:checked) {
+            color: var(--text-primary);
+        }
+        
+        .budget-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .budget-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .budget-input {
+            width: 80px;
+            padding: 6px 10px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+        
+        .budget-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            color: var(--text-primary);
+            border-color: var(--text-secondary);
+        }
+        
+        /* ACTIVE FILTERS */
+        .active-filters {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .active-filters-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-right: 8px;
+        }
+        
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .filter-tag {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent-blue);
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .filter-tag-remove {
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+        
+        .filter-tag-remove:hover { opacity: 1; }
+        
+        /* RESOURCES LIST */
+        .resources-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .resource-count {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .resource-item {
+            background: var(--bg-primary);
+            border-radius: 10px;
+            padding: 16px 20px;
+            border: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: 1fr auto auto auto;
+            gap: 20px;
+            align-items: center;
+            transition: border-color 0.2s;
+        }
+        
+        .resource-item:hover {
+            border-color: var(--accent-blue);
+        }
+        
+        .resource-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .resource-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 12px;
+        }
+        
+        .resource-type-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent-blue);
+        }
+        
+        .resource-type-vm { background: rgba(168, 85, 247, 0.2); color: #a855f7; }
+        .resource-type-storage { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+        .resource-type-database { background: rgba(249, 115, 22, 0.2); color: #f97316; }
+        .resource-type-webapp { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+        
+        .resource-usage {
+            text-align: center;
+        }
+        
+        .usage-bar {
+            width: 80px;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 6px 0;
+        }
+        
+        .usage-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        
+        .usage-fill.idle { background: var(--accent-red); }
+        .usage-fill.low { background: #eab308; }
+        .usage-fill.normal { background: var(--accent-green); }
+        .usage-fill.high { background: #f97316; }
+        
+        .usage-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        
+        .resource-cost {
+            text-align: right;
+        }
+        
+        .cost-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .cost-period {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        
+        .savings-badge {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-green);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-top: 4px;
+            display: inline-block;
+        }
+        
+        /* LOADING STATE */
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- AUTH PAGE -->
+    <div id="authPage" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">☁️</div>
+                <h1 class="auth-title">CSEO</h1>
+                <p class="auth-subtitle">Cloud Subscription Expense Optimizer</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="showTab('login')">Login</button>
+                <button class="auth-tab" onclick="showTab('register')">Register</button>
+            </div>
+            
+            <div id="authMessage" class="message"></div>
+            
+            <!-- LOGIN FORM -->
+            <form id="loginForm" class="auth-form active" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="loginEmail" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Sign In</button>
+            </form>
+            
+            <!-- REGISTER FORM -->
+            <form id="registerForm" class="auth-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" id="registerName" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="registerEmail" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="registerPassword" placeholder="Min 6 characters" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" class="form-input" id="registerConfirm" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Account</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div>
+                    <div class="user-name" id="userName">User</div>
+                    <div class="user-email" id="userEmail">user@example.com</div>
+                </div>
+            </div>
+            
+            <nav>
+                <div class="nav-item active" onclick="showPage('accounts')" data-page="accounts">☁️ Cloud Accounts</div>
+                <div class="nav-item" onclick="showPage('resources')" data-page="resources">📦 My Resources</div>
+                <div class="nav-item" onclick="window.location.href='/'">📊 Admin Dashboard</div>
+                <div class="nav-item logout" onclick="handleLogout()">🚪 Logout</div>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <!-- ACCOUNTS PAGE -->
+            <div id="accountsPage" class="portal-page active">
+                <h1 class="page-title">Cloud Accounts</h1>
+                <p class="page-subtitle">Connect your cloud subscriptions to track spending</p>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Connected Accounts</h2>
+                        <button class="btn-small btn-add" onclick="openModal()">+ Add Account</button>
+                    </div>
+                    
+                    <div id="accountsList" class="accounts-grid">
+                        <div class="empty-state">
+                            <div class="empty-icon">☁️</div>
+                            <h3>No accounts connected</h3>
+                            <p>Add your first cloud account to start tracking expenses</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- RESOURCES PAGE WITH FILTERS -->
+            <div id="resourcesPage" class="portal-page">
+                <h1 class="page-title">My Resources</h1>
+                <p class="page-subtitle">View and filter your cloud resources</p>
+                
+                <!-- Summary Cards -->
+                <div class="summary-row">
+                    <div class="summary-card-small">
+                        <span class="summary-icon">📦</span>
+                        <div>
+                            <div class="summary-value" id="resSummaryTotal">0</div>
+                            <div class="summary-label">Resources</div>
+                        </div>
+                    </div>
+                    <div class="summary-card-small">
+                        <span class="summary-icon">💰</span>
+                        <div>
+                            <div class="summary-value" id="resSummaryDaily">$0</div>
+                            <div class="summary-label">Daily Cost</div>
+                        </div>
+                    </div>
+                    <div class="summary-card-small">
+                        <span class="summary-icon">📅</span>
+                        <div>
+                            <div class="summary-value" id="resSummaryMonthly">$0</div>
+                            <div class="summary-label">Monthly Cost</div>
+                        </div>
+                    </div>
+                    <div class="summary-card-small">
+                        <span class="summary-icon">💡</span>
+                        <div>
+                            <div class="summary-value" id="resSummarySavings">$0</div>
+                            <div class="summary-label">Potential Savings</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Filters Section -->
+                <div class="card filter-card">
+                    <div class="card-header">
+                        <h2 class="card-title">🔍 Filters</h2>
+                        <div>
+                            <button class="btn-small btn-secondary" onclick="clearFilters()">Clear All</button>
+                            <button class="btn-small btn-add" onclick="applyFilters()">Apply Filters</button>
+                        </div>
+                    </div>
+                    
+                    <div class="filters-grid">
+                        <!-- Resource Type -->
+                        <div class="filter-group">
+                            <h4 class="filter-title">📦 Resource Type</h4>
+                            <div class="checkbox-group" id="filterResourceTypes">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="VM" onchange="onFilterChange()"> VM
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="Storage" onchange="onFilterChange()"> Storage
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="Database" onchange="onFilterChange()"> Database
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="WebApp" onchange="onFilterChange()"> Web App
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="Function" onchange="onFilterChange()"> Function
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="Container" onchange="onFilterChange()"> Container
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Cloud Provider -->
+                        <div class="filter-group">
+                            <h4 class="filter-title">☁️ Cloud Provider</h4>
+                            <div class="checkbox-group" id="filterProviders">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="Azure" onchange="onFilterChange()"> Azure
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="AWS" onchange="onFilterChange()"> AWS
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="GCP" onchange="onFilterChange()"> GCP
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Usage Status -->
+                        <div class="filter-group">
+                            <h4 class="filter-title">📊 Usage Status</h4>
+                            <div class="checkbox-group" id="filterUsageStatus">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="idle" onchange="onFilterChange()"> 🔴 Idle (&lt;5% CPU)
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="underused" onchange="onFilterChange()"> 🟡 Underused (&lt;20%)
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="normal" onchange="onFilterChange()"> 🟢 Normal
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="overused" onchange="onFilterChange()"> 🔥 Overused (&gt;80%)
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Resource Status -->
+                        <div class="filter-group">
+                            <h4 class="filter-title">⚡ Status</h4>
+                            <div class="checkbox-group" id="filterStatus">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="running" onchange="onFilterChange()"> ▶️ Running
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="stopped" onchange="onFilterChange()"> ⏹️ Stopped
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="deallocated" onchange="onFilterChange()"> 💤 Deallocated
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Cost Filters -->
+                        <div class="filter-group">
+                            <h4 class="filter-title">💰 Cost</h4>
+                            <div class="checkbox-group" id="filterCost">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="above_budget" onchange="onFilterChange()"> 🚨 Above Budget
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="high_daily" onchange="onFilterChange()"> 📈 High Daily (&gt;$5)
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="medium_cost" onchange="onFilterChange()"> 📊 Medium ($1-$5)
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="low_cost" onchange="onFilterChange()"> 📉 Low Cost (&lt;$1)
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="has_savings" onchange="onFilterChange()"> 💡 Has Savings Opportunity
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Budget Settings -->
+                        <div class="filter-group">
+                            <h4 class="filter-title">🎯 Budget Thresholds</h4>
+                            <div class="budget-inputs">
+                                <label class="budget-label">
+                                    Daily Budget: $
+                                    <input type="number" id="dailyBudget" class="budget-input" value="10" min="0">
+                                </label>
+                                <label class="budget-label">
+                                    Monthly Budget: $
+                                    <input type="number" id="monthlyBudget" class="budget-input" value="300" min="0">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Active Filters Display -->
+                    <div id="activeFilters" class="active-filters" style="display: none;">
+                        <span class="active-filters-label">Active Filters:</span>
+                        <div id="activeFilterTags" class="filter-tags"></div>
+                    </div>
+                </div>
+                
+                <!-- Resources List -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Resources</h2>
+                        <span id="resourceCount" class="resource-count">0 resources</span>
+                    </div>
+                    
+                    <div id="resourcesList" class="resources-list">
+                        <div class="empty-state">
+                            <div class="empty-icon">📦</div>
+                            <h3>No resources found</h3>
+                            <p>Connect a cloud account and run the worker to collect resources</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- ADD ACCOUNT MODAL -->
+    <div id="addAccountModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Cloud Account</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div id="modalMessage" class="message"></div>
+                
+                <div class="provider-tabs">
+                    <button class="provider-tab active" onclick="selectProvider('azure')">Azure</button>
+                    <button class="provider-tab" onclick="selectProvider('aws')">AWS</button>
+                    <button class="provider-tab" onclick="selectProvider('gcp')">GCP</button>
+                </div>
+                
+                <!-- AZURE FORM -->
+                <div id="azureForm" class="provider-form active">
+                    <div class="form-group">
+                        <label class="form-label">Tenant ID</label>
+                        <input type="text" class="form-input" id="azureTenantId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Client ID (App ID)</label>
+                        <input type="text" class="form-input" id="azureClientId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Client Secret</label>
+                        <input type="password" class="form-input" id="azureClientSecret" placeholder="Your app secret">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subscription ID</label>
+                        <input type="text" class="form-input" id="azureSubscriptionId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+                    </div>
+                    <p style="font-size:12px; color:var(--text-secondary)">
+                        Need help? <a href="https://docs.microsoft.com/en-us/azure/active-directory/develop/howto-create-service-principal-portal" target="_blank" class="link">Azure Setup Guide</a>
+                    </p>
+                </div>
+                
+                <!-- AWS FORM -->
+                <div id="awsForm" class="provider-form">
+                    <div class="form-group">
+                        <label class="form-label">Access Key ID</label>
+                        <input type="text" class="form-input" id="awsAccessKey" placeholder="AKIAIOSFODNN7EXAMPLE">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Secret Access Key</label>
+                        <input type="password" class="form-input" id="awsSecretKey" placeholder="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Region</label>
+                        <select class="form-input" id="awsRegion">
+                            <option value="us-east-1">US East (N. Virginia)</option>
+                            <option value="us-west-2">US West (Oregon)</option>
+                            <option value="eu-west-1">EU (Ireland)</option>
+                            <option value="ap-south-1">Asia Pacific (Mumbai)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- GCP FORM -->
+                <div id="gcpForm" class="provider-form">
+                    <div class="form-group">
+                        <label class="form-label">Project ID</label>
+                        <input type="text" class="form-input" id="gcpProjectId" placeholder="my-project-123456">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Service Account JSON</label>
+                        <textarea class="form-input" id="gcpServiceAccount" rows="6" placeholder='Paste your service account JSON here...'></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" style="width:auto; padding:12px 24px;" onclick="addAccount()">Connect Account</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let authToken = localStorage.getItem('cseo_token');
+        let currentUser = JSON.parse(localStorage.getItem('cseo_user') || 'null');
+        let selectedProvider = 'azure';
+        
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            if (authToken && currentUser) {
+                showDashboard();
+                loadAccounts();
+            }
+        });
+        
+        // Auth tab switching
+        function showTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelectorAll('.auth-tab')[0].classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+            hideMessage('authMessage');
+        }
+        
+        // Message display
+        function showMessage(id, text, type) {
+            const el = document.getElementById(id);
+            el.textContent = text;
+            el.className = `message ${type}`;
+            el.style.display = 'block';
+        }
+        
+        function hideMessage(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+        
+        // Login
+        async function handleLogin(e) {
+            e.preventDefault();
+            hideMessage('authMessage');
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('cseo_token', authToken);
+                    localStorage.setItem('cseo_user', JSON.stringify(currentUser));
+                    showDashboard();
+                    loadAccounts();
+                } else {
+                    showMessage('authMessage', data.message, 'error');
+                }
+            } catch (err) {
+                showMessage('authMessage', 'Connection error. Please try again.', 'error');
+            }
+        }
+        
+        // Register
+        async function handleRegister(e) {
+            e.preventDefault();
+            hideMessage('authMessage');
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirm = document.getElementById('registerConfirm').value;
+            
+            if (password !== confirm) {
+                showMessage('authMessage', 'Passwords do not match', 'error');
+                return;
+            }
+            
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showMessage('authMessage', 'Registration successful! Please login.', 'success');
+                    setTimeout(() => showTab('login'), 1500);
+                } else {
+                    showMessage('authMessage', data.message, 'error');
+                }
+            } catch (err) {
+                showMessage('authMessage', 'Connection error. Please try again.', 'error');
+            }
+        }
+        
+        // Logout
+        function handleLogout() {
+            localStorage.removeItem('cseo_token');
+            localStorage.removeItem('cseo_user');
+            authToken = null;
+            currentUser = null;
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('authPage').style.display = 'flex';
+        }
+        
+        // Show dashboard
+        function showDashboard() {
+            document.getElementById('authPage').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+            
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userEmail').textContent = currentUser.email;
+                document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            }
+        }
+        
+        // Load accounts
+        async function loadAccounts() {
+            try {
+                const res = await fetch('/api/auth/cloud-accounts', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                const data = await res.json();
+                
+                if (res.status === 401) {
+                    // Token expired - auto logout
+                    handleLogout();
+                    showMessage('authMessage', 'Session expired. Please login again.', 'error');
+                    return;
+                }
+                
+                if (data.success) {
+                    renderAccounts(data.accounts);
+                }
+            } catch (err) {
+                console.error('Error loading accounts:', err);
+            }
+        }
+        
+        // Render accounts
+        function renderAccounts(accounts) {
+            const container = document.getElementById('accountsList');
+            
+            if (!accounts || accounts.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">☁️</div>
+                        <h3>No accounts connected</h3>
+                        <p>Add your first cloud account to start tracking expenses</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = accounts.map(acc => `
+                <div class="account-card">
+                    <div class="account-header">
+                        <span class="provider-badge provider-${acc.provider.toLowerCase()}">${acc.provider}</span>
+                        <span class="status-badge ${acc.credentials_valid !== false ? 'status-active' : 'status-error'}">
+                            ${acc.credentials_valid !== false ? '✓ Connected' : '✗ Error'}
+                        </span>
+                    </div>
+                    <div class="account-stats">
+                        <span>📦 ${acc.resource_count || 0} resources</span>
+                        <span>📅 Added ${new Date(acc.added_at).toLocaleDateString()}</span>
+                    </div>
+                    ${acc.last_error ? `<p style="color:var(--accent-red); font-size:12px; margin-top:12px;">${acc.last_error}</p>` : ''}
+                    <div class="account-actions">
+                        <button class="btn-delete" onclick="deleteAccount(${acc.account_id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Modal
+        function openModal() {
+            document.getElementById('addAccountModal').classList.add('active');
+            hideMessage('modalMessage');
+        }
+        
+        function closeModal() {
+            document.getElementById('addAccountModal').classList.remove('active');
+            // Clear form
+            document.querySelectorAll('.modal input, .modal textarea').forEach(el => el.value = '');
+        }
+        
+        // Provider selection
+        function selectProvider(provider) {
+            selectedProvider = provider;
+            document.querySelectorAll('.provider-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.provider-form').forEach(f => f.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${provider}Form`).classList.add('active');
+        }
+        
+        // Add account
+        async function addAccount() {
+            hideMessage('modalMessage');
+            
+            let payload = { provider: selectedProvider };
+            
+            if (selectedProvider === 'azure') {
+                payload.tenant_id = document.getElementById('azureTenantId').value;
+                payload.client_id = document.getElementById('azureClientId').value;
+                payload.client_secret = document.getElementById('azureClientSecret').value;
+                payload.subscription_id = document.getElementById('azureSubscriptionId').value;
+            } else if (selectedProvider === 'aws') {
+                payload.access_key = document.getElementById('awsAccessKey').value;
+                payload.secret_key = document.getElementById('awsSecretKey').value;
+                payload.region = document.getElementById('awsRegion').value;
+            } else if (selectedProvider === 'gcp') {
+                payload.project_id = document.getElementById('gcpProjectId').value;
+                payload.service_account_json = document.getElementById('gcpServiceAccount').value;
+            }
+            
+            try {
+                const res = await fetch('/api/auth/cloud-accounts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await res.json();
+                
+                if (res.status === 401) {
+                    closeModal();
+                    handleLogout();
+                    showMessage('authMessage', 'Session expired. Please login again.', 'error');
+                    return;
+                }
+                
+                if (data.success) {
+                    closeModal();
+                    loadAccounts();
+                } else {
+                    showMessage('modalMessage', data.message, 'error');
+                }
+            } catch (err) {
+                showMessage('modalMessage', 'Connection error. Please try again.', 'error');
+            }
+        }
+        
+        // Delete account
+        async function deleteAccount(accountId) {
+            if (!confirm('Are you sure you want to delete this account?')) return;
+            
+            try {
+                const res = await fetch(`/api/auth/cloud-accounts/${accountId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    loadAccounts();
+                } else {
+                    alert(data.message);
+                }
+            } catch (err) {
+                alert('Error deleting account');
+            }
+        }
+        
+        // ========== PAGE SWITCHING ==========
+        function showPage(page) {
+            // Hide all pages
+            document.querySelectorAll('.portal-page').forEach(p => p.classList.remove('active'));
+            
+            // Update nav
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const navItem = document.querySelector(`.nav-item[data-page="${page}"]`);
+            if (navItem) navItem.classList.add('active');
+            
+            // Show selected page
+            if (page === 'accounts') {
+                document.getElementById('accountsPage').classList.add('active');
+            } else if (page === 'resources') {
+                document.getElementById('resourcesPage').classList.add('active');
+                loadResources();
+            }
+        }
+        
+        // ========== RESOURCES & FILTERS ==========
+        let currentFilters = {};
+        
+        function getSelectedFilters() {
+            const filters = {};
+            
+            // Resource Types
+            const resourceTypes = [];
+            document.querySelectorAll('#filterResourceTypes input:checked').forEach(cb => {
+                resourceTypes.push(cb.value);
+            });
+            if (resourceTypes.length > 0) filters.resource_types = resourceTypes;
+            
+            // Providers
+            const providers = [];
+            document.querySelectorAll('#filterProviders input:checked').forEach(cb => {
+                providers.push(cb.value);
+            });
+            if (providers.length > 0) filters.providers = providers;
+            
+            // Usage Status
+            const usageStatus = [];
+            document.querySelectorAll('#filterUsageStatus input:checked').forEach(cb => {
+                usageStatus.push(cb.value);
+            });
+            if (usageStatus.length > 0) filters.usage_status = usageStatus;
+            
+            // Status
+            const status = [];
+            document.querySelectorAll('#filterStatus input:checked').forEach(cb => {
+                status.push(cb.value);
+            });
+            if (status.length > 0) filters.status = status;
+            
+            // Cost Filters
+            const costFilters = [];
+            document.querySelectorAll('#filterCost input:checked').forEach(cb => {
+                costFilters.push(cb.value);
+            });
+            if (costFilters.length > 0) filters.cost_filters = costFilters;
+            
+            // Budget thresholds
+            filters.daily_budget = parseFloat(document.getElementById('dailyBudget').value) || 10;
+            filters.monthly_budget = parseFloat(document.getElementById('monthlyBudget').value) || 300;
+            
+            return filters;
+        }
+        
+        function onFilterChange() {
+            updateActiveFiltersDisplay();
+        }
+        
+        function updateActiveFiltersDisplay() {
+            const filters = getSelectedFilters();
+            const tagsContainer = document.getElementById('activeFilterTags');
+            const activeFiltersDiv = document.getElementById('activeFilters');
+            
+            const tags = [];
+            
+            if (filters.resource_types) {
+                filters.resource_types.forEach(t => tags.push({ group: 'type', value: t, label: t }));
+            }
+            if (filters.providers) {
+                filters.providers.forEach(p => tags.push({ group: 'provider', value: p, label: p }));
+            }
+            if (filters.usage_status) {
+                filters.usage_status.forEach(u => tags.push({ group: 'usage', value: u, label: u }));
+            }
+            if (filters.status) {
+                filters.status.forEach(s => tags.push({ group: 'status', value: s, label: s }));
+            }
+            if (filters.cost_filters) {
+                filters.cost_filters.forEach(c => tags.push({ group: 'cost', value: c, label: c.replace('_', ' ') }));
+            }
+            
+            if (tags.length > 0) {
+                activeFiltersDiv.style.display = 'flex';
+                tagsContainer.innerHTML = tags.map(tag => `
+                    <span class="filter-tag">
+                        ${tag.label}
+                        <span class="filter-tag-remove" onclick="removeFilter('${tag.group}', '${tag.value}')">×</span>
+                    </span>
+                `).join('');
+            } else {
+                activeFiltersDiv.style.display = 'none';
+            }
+        }
+        
+        function removeFilter(group, value) {
+            const groupMap = {
+                'type': '#filterResourceTypes',
+                'provider': '#filterProviders',
+                'usage': '#filterUsageStatus',
+                'status': '#filterStatus',
+                'cost': '#filterCost'
+            };
+            
+            const container = document.querySelector(groupMap[group]);
+            if (container) {
+                const checkbox = container.querySelector(`input[value="${value}"]`);
+                if (checkbox) {
+                    checkbox.checked = false;
+                    onFilterChange();
+                }
+            }
+        }
+        
+        function clearFilters() {
+            document.querySelectorAll('.filter-group input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+            });
+            document.getElementById('dailyBudget').value = 10;
+            document.getElementById('monthlyBudget').value = 300;
+            updateActiveFiltersDisplay();
+        }
+        
+        async function applyFilters() {
+            currentFilters = getSelectedFilters();
+            await loadResources();
+        }
+        
+        async function loadResources() {
+            const container = document.getElementById('resourcesList');
+            container.innerHTML = `
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                </div>
+            `;
+            
+            try {
+                const filters = getSelectedFilters();
+                
+                const res = await fetch('/api/auth/resources', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(filters)
+                });
+                
+                if (res.status === 401) {
+                    handleLogout();
+                    showMessage('authMessage', 'Session expired. Please login again.', 'error');
+                    return;
+                }
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    renderResources(data.resources);
+                    updateSummary(data.summary);
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">⚠️</div>
+                            <h3>Error loading resources</h3>
+                            <p>${data.message}</p>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                console.error('Error loading resources:', err);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <h3>Connection Error</h3>
+                        <p>Could not load resources. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function renderResources(resources) {
+            const container = document.getElementById('resourcesList');
+            document.getElementById('resourceCount').textContent = `${resources.length} resource${resources.length !== 1 ? 's' : ''}`;
+            
+            if (!resources || resources.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📦</div>
+                        <h3>No resources found</h3>
+                        <p>Try adjusting your filters or connect a cloud account and run the worker</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = resources.map(res => {
+                const usagePercent = res.avg_cpu || 0;
+                let usageClass = 'normal';
+                if (usagePercent < 5) usageClass = 'idle';
+                else if (usagePercent < 20) usageClass = 'low';
+                else if (usagePercent > 80) usageClass = 'high';
+                
+                const typeClass = getTypeClass(res.type);
+                const dailyCost = res.daily_cost || 0;
+                const monthlyCost = dailyCost * 30;
+                const savings = res.potential_savings || 0;
+                
+                return `
+                    <div class="resource-item">
+                        <div class="resource-info">
+                            <h4>${res.name}</h4>
+                            <div class="resource-meta">
+                                <span class="resource-type-badge ${typeClass}">${res.type}</span>
+                                <span>☁️ ${res.provider}</span>
+                                <span>📍 ${res.region || 'N/A'}</span>
+                                <span>⚡ ${res.status || 'Unknown'}</span>
+                            </div>
+                        </div>
+                        <div class="resource-usage">
+                            <div class="usage-bar">
+                                <div class="usage-fill ${usageClass}" style="width: ${Math.min(usagePercent, 100)}%"></div>
+                            </div>
+                            <div class="usage-label">${usagePercent.toFixed(1)}% CPU</div>
+                        </div>
+                        <div class="resource-cost">
+                            <div class="cost-value">$${dailyCost.toFixed(2)}</div>
+                            <div class="cost-period">/day</div>
+                            ${savings > 0 ? `<span class="savings-badge">Save $${savings.toFixed(2)}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function getTypeClass(type) {
+            const t = (type || '').toLowerCase();
+            if (t.includes('vm') || t.includes('virtual')) return 'resource-type-vm';
+            if (t.includes('storage') || t.includes('blob')) return 'resource-type-storage';
+            if (t.includes('database') || t.includes('sql')) return 'resource-type-database';
+            if (t.includes('web') || t.includes('app')) return 'resource-type-webapp';
+            return '';
+        }
+        
+        function updateSummary(summary) {
+            document.getElementById('resSummaryTotal').textContent = summary.total_resources || 0;
+            document.getElementById('resSummaryDaily').textContent = `$${(summary.total_daily_cost || 0).toFixed(2)}`;
+            document.getElementById('resSummaryMonthly').textContent = `$${(summary.total_monthly_cost || 0).toFixed(2)}`;
+            document.getElementById('resSummarySavings').textContent = `$${(summary.total_potential_savings || 0).toFixed(2)}`;
+        }
+    </script>
+</body>
+</html>

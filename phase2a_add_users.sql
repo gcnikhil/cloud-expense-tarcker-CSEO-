@@ -1,48 +1,13 @@
-/* ============================================================================
-   CLOUD SUBSCRIPTION EXPENSE OPTIMIZER (CSEO) DATABASE
-   PHASE 2A: ADD ADDITIONAL USERS AND CLOUD ACCOUNTS
-   ============================================================================
-   
-   PROJECT: DBMS Academic Project
-   DATABASE: cseo_db
-   VERSION: 1.0
-   DATE: December 2024
-   
-   PURPOSE:
-   This script adds 3 new users and their associated cloud accounts to 
-   demonstrate multi-user functionality and diverse cloud provider usage.
-   
-   PREREQUISITES:
-   - Phase 1 (phase1_database_setup.sql) must be executed first
-   - Database cseo_db must exist with User, CloudProvider, and UserCloudAccount tables
-   
-   NEW USERS:
-   1. Sarah Student   - University student with AWS account
-   2. DevTeam Startup - Startup team with AWS + Azure accounts
-   3. Alex Freelance  - Freelancer with GCP account
-   
-============================================================================ */
+
 
 -- Select the database
 USE `cseo_db`;
 
-/* ============================================================================
-   SECTION 1: INSERT NEW USERS
-============================================================================ */
 
-/* ----------------------------------------------------------------------------
-   User 1: Sarah Student
-   Profile: University student learning cloud computing
-   Use Case: Small-scale projects, learning AWS services
----------------------------------------------------------------------------- */
+
 INSERT INTO `User` (`name`, `email`, `password`) VALUES
   ('Sarah Student', 'sarah.student@university.edu', 'hashed_student_pass');
 
-/* ----------------------------------------------------------------------------
-   User 2: DevTeam Startup
-   Profile: Small startup development team
-   Use Case: Multi-cloud strategy using AWS and Azure for redundancy
----------------------------------------------------------------------------- */
 INSERT INTO `User` (`name`, `email`, `password`) VALUES
   ('DevTeam Startup', 'team@devstartup.com', 'hashed_team_pass');
 
@@ -159,19 +124,3 @@ ORDER BY account_count DESC;
 
 SELECT '=== PHASE 2A COMPLETED SUCCESSFULLY ===' AS 'Status';
 
-/* ============================================================================
-   END OF SCRIPT
-   
-   SUMMARY:
-   - Added 3 new users (Sarah, DevTeam, Alex)
-   - Added 4 new cloud accounts:
-     * Sarah: 1 AWS account
-     * DevTeam: 1 AWS + 1 Azure account
-     * Alex: 1 GCP account
-   - Total users: 5 (was 2)
-   - Total cloud accounts: 6 (was 2)
-   
-   NEXT STEPS:
-   - Phase 2B: Add resources for new users
-   - Phase 2C: Add usage metrics and recommendations
-============================================================================ */
