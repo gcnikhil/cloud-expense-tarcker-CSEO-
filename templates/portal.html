@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CSEO - User Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
@@ -692,6 +693,445 @@
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
+
+        /* RECOMMENDATIONS PAGE STYLES */
+        .savings-card { border-left: 4px solid var(--accent-green); }
+        .critical-card { border-left: 4px solid #ef4444; }
+        .high-card { border-left: 4px solid #f97316; }
+        .medium-card { border-left: 4px solid #eab308; }
+        .low-card { border-left: 4px solid #22c55e; }
+
+        .rec-filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .rec-filter-tab {
+            padding: 10px 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .rec-filter-tab:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        .rec-filter-tab.active {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        .recommendations-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .rec-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .rec-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .rec-card.priority-critical { border-left-color: #ef4444; }
+        .rec-card.priority-high { border-left-color: #f97316; }
+        .rec-card.priority-medium { border-left-color: #eab308; }
+        .rec-card.priority-low { border-left-color: #22c55e; }
+
+        .rec-card.status-applied { opacity: 0.6; border-left-color: #10b981; }
+        .rec-card.status-dismissed { opacity: 0.5; border-left-color: #6b7280; }
+
+        .rec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .rec-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .rec-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .rec-badge.priority-critical { background: rgba(239,68,68,0.2); color: #ef4444; }
+        .rec-badge.priority-high { background: rgba(249,115,22,0.2); color: #f97316; }
+        .rec-badge.priority-medium { background: rgba(234,179,8,0.2); color: #eab308; }
+        .rec-badge.priority-low { background: rgba(34,197,94,0.2); color: #22c55e; }
+
+        .rec-badge.type-rightsizing { background: rgba(59,130,246,0.2); color: #3b82f6; }
+        .rec-badge.type-cleanup { background: rgba(168,85,247,0.2); color: #a855f7; }
+        .rec-badge.type-scaling { background: rgba(236,72,153,0.2); color: #ec4899; }
+
+        .rec-savings {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+
+        .rec-title {
+            font-size: 15px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .rec-resource {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .rec-resource-icon {
+            font-size: 24px;
+        }
+
+        .rec-resource-info {
+            flex: 1;
+        }
+
+        .rec-resource-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .rec-resource-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .rec-resource-usage {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rec-usage-bar {
+            width: 60px;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .rec-usage-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .rec-usage-fill.idle { background: #ef4444; }
+        .rec-usage-fill.underused { background: #eab308; }
+        .rec-usage-fill.normal { background: #22c55e; }
+        .rec-usage-fill.overused { background: #f97316; }
+
+        /* MODAL LARGE */
+        .modal-large {
+            max-width: 700px;
+        }
+
+        /* DETAIL MODAL STYLES */
+        .detail-section {
+            margin-bottom: 24px;
+        }
+
+        .detail-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-card {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .detail-row:last-child { border-bottom: none; }
+
+        .detail-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .impact-box {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--accent-green);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .impact-title {
+            color: var(--accent-green);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .impact-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .impact-list li {
+            padding: 6px 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .impact-list li::before {
+            content: "✓ ";
+            color: var(--accent-green);
+        }
+
+        /* CHART CONTAINER */
+        .chart-container {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .chart-title {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        #usageChart {
+            max-height: 200px;
+        }
+
+        .action-steps {
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .action-step {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .action-step:last-child { border-bottom: none; }
+
+        .action-step-number {
+            width: 24px;
+            height: 24px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .action-step-text {
+            font-size: 13px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        /* DASHBOARD STYLES */
+        .dashboard-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-summary { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-summary { grid-template-columns: 1fr; }
+        }
+
+        .dash-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .dash-card.total-cost { border-left-color: #3b82f6; }
+        .dash-card.daily-cost { border-left-color: #8b5cf6; }
+        .dash-card.resources { border-left-color: #10b981; }
+        .dash-card.savings { border-left-color: #f59e0b; }
+
+        .dash-card-icon {
+            font-size: 32px;
+        }
+
+        .dash-card-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .dash-card-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1000px) {
+            .charts-row { grid-template-columns: 1fr; }
+        }
+
+        .chart-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .chart-card.full-width {
+            margin-top: 20px;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .chart-wrapper {
+            height: 280px;
+            position: relative;
+        }
+
+        .chart-wrapper-small {
+            height: 250px;
+        }
+
+        .top-resources-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .top-resource-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+        }
+
+        .top-resource-rank {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .top-resource-rank.rank-1 { background: #fbbf24; color: #000; }
+        .top-resource-rank.rank-2 { background: #9ca3af; color: #000; }
+        .top-resource-rank.rank-3 { background: #cd7f32; color: #fff; }
+
+        .top-resource-info {
+            flex: 1;
+        }
+
+        .top-resource-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .top-resource-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .top-resource-cost {
+            text-align: right;
+        }
+
+        .top-resource-daily {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent-red);
+        }
+
+        .top-resource-monthly {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
     </style>
 </head>
 <body>
@@ -759,16 +1199,95 @@
             </div>
             
             <nav>
-                <div class="nav-item active" onclick="showPage('accounts')" data-page="accounts">☁️ Cloud Accounts</div>
+                <div class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">📊 Dashboard</div>
+                <div class="nav-item" onclick="showPage('accounts')" data-page="accounts">☁️ Cloud Accounts</div>
                 <div class="nav-item" onclick="showPage('resources')" data-page="resources">📦 My Resources</div>
-                <div class="nav-item" onclick="window.location.href='/'">📊 Admin Dashboard</div>
+                <div class="nav-item" onclick="showPage('recommendations')" data-page="recommendations">💡 Recommendations</div>
                 <div class="nav-item logout" onclick="handleLogout()">🚪 Logout</div>
             </nav>
         </aside>
         
         <main class="main-content">
+            <!-- DASHBOARD PAGE -->
+            <div id="dashboardPage" class="portal-page active">
+                <h1 class="page-title">📊 Dashboard</h1>
+                <p class="page-subtitle">Overview of your cloud spending and usage</p>
+                
+                <!-- Summary Cards -->
+                <div class="dashboard-summary">
+                    <div class="dash-card total-cost">
+                        <div class="dash-card-icon">💰</div>
+                        <div class="dash-card-content">
+                            <div class="dash-card-value" id="dashTotalMonthly">$0</div>
+                            <div class="dash-card-label">Monthly Cost</div>
+                        </div>
+                    </div>
+                    <div class="dash-card daily-cost">
+                        <div class="dash-card-icon">📅</div>
+                        <div class="dash-card-content">
+                            <div class="dash-card-value" id="dashTotalDaily">$0</div>
+                            <div class="dash-card-label">Daily Cost</div>
+                        </div>
+                    </div>
+                    <div class="dash-card resources">
+                        <div class="dash-card-icon">📦</div>
+                        <div class="dash-card-content">
+                            <div class="dash-card-value" id="dashTotalResources">0</div>
+                            <div class="dash-card-label">Resources</div>
+                        </div>
+                    </div>
+                    <div class="dash-card savings">
+                        <div class="dash-card-icon">💡</div>
+                        <div class="dash-card-content">
+                            <div class="dash-card-value" id="dashTotalSavings">$0</div>
+                            <div class="dash-card-label">Potential Savings</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row 1 -->
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3 class="chart-title">📈 Cost Trend (Last 30 Days)</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="costTrendChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">☁️ Spending by Provider</h3>
+                        <div class="chart-wrapper chart-wrapper-small">
+                            <canvas id="providerChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row 2 -->
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3 class="chart-title">📦 Cost by Resource Type</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="resourceTypeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">📊 Resource Usage Distribution</h3>
+                        <div class="chart-wrapper chart-wrapper-small">
+                            <canvas id="usageDistChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Expensive Resources -->
+                <div class="chart-card full-width">
+                    <h3 class="chart-title">🔥 Top 5 Most Expensive Resources</h3>
+                    <div id="topResourcesList" class="top-resources-list">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+
             <!-- ACCOUNTS PAGE -->
-            <div id="accountsPage" class="portal-page active">
+            <div id="accountsPage" class="portal-page">
                 <h1 class="page-title">Cloud Accounts</h1>
                 <p class="page-subtitle">Connect your cloud subscriptions to track spending</p>
                 
@@ -973,7 +1492,89 @@
                     </div>
                 </div>
             </div>
+
+            <!-- RECOMMENDATIONS PAGE -->
+            <div id="recommendationsPage" class="portal-page">
+                <h1 class="page-title">💡 Recommendations</h1>
+                <p class="page-subtitle">Optimize your cloud spending and reduce wastage</p>
+                
+                <!-- Summary Cards -->
+                <div class="summary-row">
+                    <div class="summary-card-small savings-card">
+                        <span class="summary-icon">💰</span>
+                        <div>
+                            <div class="summary-value" id="recTotalSavings">$0</div>
+                            <div class="summary-label">Potential Savings</div>
+                        </div>
+                    </div>
+                    <div class="summary-card-small critical-card">
+                        <span class="summary-icon">🔴</span>
+                        <div>
+                            <div class="summary-value" id="recCritical">0</div>
+                            <div class="summary-label">Critical</div>
+                        </div>
+                    </div>
+                    <div class="summary-card-small high-card">
+                        <span class="summary-icon">🟠</span>
+                        <div>
+                            <div class="summary-value" id="recHigh">0</div>
+                            <div class="summary-label">High Priority</div>
+                        </div>
+                    </div>
+                    <div class="summary-card-small medium-card">
+                        <span class="summary-icon">🟡</span>
+                        <div>
+                            <div class="summary-value" id="recMedium">0</div>
+                            <div class="summary-label">Medium</div>
+                        </div>
+                    </div>
+                    <div class="summary-card-small low-card">
+                        <span class="summary-icon">🟢</span>
+                        <div>
+                            <div class="summary-value" id="recLow">0</div>
+                            <div class="summary-label">Low Priority</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="rec-filter-tabs">
+                    <button class="rec-filter-tab active" onclick="filterRecs('all')" data-filter="all">All</button>
+                    <button class="rec-filter-tab" onclick="filterRecs('critical')" data-filter="critical">🔴 Critical</button>
+                    <button class="rec-filter-tab" onclick="filterRecs('high')" data-filter="high">🟠 High</button>
+                    <button class="rec-filter-tab" onclick="filterRecs('rightsizing')" data-filter="rightsizing">📐 Rightsizing</button>
+                    <button class="rec-filter-tab" onclick="filterRecs('cleanup')" data-filter="cleanup">🧹 Cleanup</button>
+                    <button class="rec-filter-tab" onclick="filterRecs('scaling')" data-filter="scaling">📈 Scaling</button>
+                </div>
+
+                <!-- Recommendations List -->
+                <div id="recommendationsList" class="recommendations-list">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
         </main>
+    </div>
+
+    <!-- RECOMMENDATION DETAIL MODAL -->
+    <div id="recDetailModal" class="modal-overlay">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3 class="modal-title" id="recDetailTitle">Recommendation Details</h3>
+                <button class="modal-close" onclick="closeRecModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body" id="recDetailBody">
+                <!-- Dynamic content -->
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeRecModal()">Close</button>
+                <button class="btn btn-secondary" id="recDismissBtn" onclick="dismissRec()">Dismiss</button>
+                <button class="btn btn-primary" id="recApplyBtn" onclick="applyRec()">✓ Mark as Applied</button>
+            </div>
+        </div>
     </div>
     
     <!-- ADD ACCOUNT MODAL -->
@@ -1068,6 +1669,7 @@
             if (authToken && currentUser) {
                 showDashboard();
                 loadAccounts();
+                showPage('dashboard');
             }
         });
         
@@ -1122,6 +1724,7 @@
                     localStorage.setItem('cseo_user', JSON.stringify(currentUser));
                     showDashboard();
                     loadAccounts();
+                    showPage('dashboard');
                 } else {
                     showMessage('authMessage', data.message, 'error');
                 }
@@ -1351,11 +1954,748 @@
             if (navItem) navItem.classList.add('active');
             
             // Show selected page
-            if (page === 'accounts') {
+            if (page === 'dashboard') {
+                document.getElementById('dashboardPage').classList.add('active');
+                loadDashboard();
+            } else if (page === 'accounts') {
                 document.getElementById('accountsPage').classList.add('active');
             } else if (page === 'resources') {
                 document.getElementById('resourcesPage').classList.add('active');
                 loadResources();
+            } else if (page === 'recommendations') {
+                document.getElementById('recommendationsPage').classList.add('active');
+                loadRecommendations();
+            }
+        }
+
+        // ========== DASHBOARD ==========
+        let costTrendChart = null;
+        let providerChart = null;
+        let resourceTypeChart = null;
+        let usageDistChart = null;
+
+        async function loadDashboard() {
+            try {
+                const res = await fetch('/api/auth/dashboard', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (res.status === 401) {
+                    handleLogout();
+                    return;
+                }
+
+                const data = await res.json();
+
+                if (data.success) {
+                    updateDashboardSummary(data.summary);
+                    createCostTrendChart(data.cost_history);
+                    createProviderChart(data.by_provider);
+                    createResourceTypeChart(data.by_type);
+                    createUsageDistChart(data.usage_distribution);
+                    renderTopResources(data.top_resources);
+                }
+            } catch (err) {
+                console.error('Dashboard error:', err);
+            }
+        }
+
+        function updateDashboardSummary(summary) {
+            document.getElementById('dashTotalMonthly').textContent = `$${summary.total_monthly_cost.toFixed(2)}`;
+            document.getElementById('dashTotalDaily').textContent = `$${summary.total_daily_cost.toFixed(2)}`;
+            document.getElementById('dashTotalResources').textContent = summary.total_resources;
+            document.getElementById('dashTotalSavings').textContent = `$${summary.total_savings.toFixed(2)}`;
+        }
+
+        function createCostTrendChart(history) {
+            const ctx = document.getElementById('costTrendChart');
+            if (!ctx) return;
+
+            if (costTrendChart) costTrendChart.destroy();
+
+            const labels = history.map(h => {
+                const d = new Date(h.date);
+                return `${d.getMonth()+1}/${d.getDate()}`;
+            });
+            const costs = history.map(h => h.cost);
+
+            costTrendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Daily Cost ($)',
+                        data: costs,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59,130,246,0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(51,65,85,0.5)' },
+                            ticks: { 
+                                color: '#94a3b8',
+                                callback: v => '$' + v.toFixed(0)
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', maxRotation: 0 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createProviderChart(providers) {
+            const ctx = document.getElementById('providerChart');
+            if (!ctx) return;
+
+            if (providerChart) providerChart.destroy();
+
+            const colors = {
+                'AWS': '#ff9900',
+                'Azure': '#0089d6',
+                'GCP': '#4285f4'
+            };
+
+            providerChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: providers.map(p => p.provider),
+                    datasets: [{
+                        data: providers.map(p => p.cost),
+                        backgroundColor: providers.map(p => colors[p.provider] || '#6b7280'),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { 
+                                color: '#94a3b8',
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `${ctx.label}: $${ctx.raw.toFixed(2)}`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createResourceTypeChart(types) {
+            const ctx = document.getElementById('resourceTypeChart');
+            if (!ctx) return;
+
+            if (resourceTypeChart) resourceTypeChart.destroy();
+
+            const typeColors = {
+                'VM': '#ef4444',
+                'Storage': '#10b981',
+                'Database': '#8b5cf6',
+                'Web App': '#f59e0b',
+                'Function': '#ec4899',
+                'Container': '#06b6d4',
+                'AppServicePlan': '#f97316',
+                'WebApp': '#84cc16'
+            };
+
+            resourceTypeChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: types.map(t => t.type),
+                    datasets: [{
+                        label: 'Monthly Cost ($)',
+                        data: types.map(t => t.cost),
+                        backgroundColor: types.map(t => typeColors[t.type] || '#6b7280'),
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(51,65,85,0.5)' },
+                            ticks: { 
+                                color: '#94a3b8',
+                                callback: v => '$' + v
+                            }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createUsageDistChart(distribution) {
+            const ctx = document.getElementById('usageDistChart');
+            if (!ctx) return;
+
+            if (usageDistChart) usageDistChart.destroy();
+
+            const statusColors = {
+                'Idle': '#ef4444',
+                'Underused': '#eab308',
+                'Normal': '#22c55e',
+                'Overused': '#f97316',
+                'Unknown': '#6b7280'
+            };
+
+            usageDistChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: distribution.map(d => d.status),
+                    datasets: [{
+                        data: distribution.map(d => d.count),
+                        backgroundColor: distribution.map(d => statusColors[d.status] || '#6b7280'),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { 
+                                color: '#94a3b8',
+                                padding: 15,
+                                usePointStyle: true
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderTopResources(resources) {
+            const container = document.getElementById('topResourcesList');
+
+            if (!resources || resources.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="padding:40px">
+                        <div class="empty-icon">📦</div>
+                        <h3>No resources yet</h3>
+                        <p>Connect a cloud account to see your resources</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = resources.map((res, i) => `
+                <div class="top-resource-item">
+                    <div class="top-resource-rank rank-${i+1}">${i+1}</div>
+                    <div class="top-resource-info">
+                        <div class="top-resource-name">${res.name}</div>
+                        <div class="top-resource-meta">
+                            <span>${getResourceIcon(res.type)} ${res.type}</span>
+                            <span>☁️ ${res.provider}</span>
+                            <span>📍 ${res.region || 'N/A'}</span>
+                        </div>
+                    </div>
+                    <div class="top-resource-cost">
+                        <div class="top-resource-daily">$${res.daily_cost.toFixed(2)}/day</div>
+                        <div class="top-resource-monthly">$${res.monthly_cost.toFixed(2)}/mo</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ========== RECOMMENDATIONS ==========
+        let allRecommendations = [];
+        let currentRecFilter = 'all';
+        let selectedRecId = null;
+        let usageChart = null;
+
+        async function loadRecommendations() {
+            const container = document.getElementById('recommendationsList');
+            container.innerHTML = `<div class="loading-spinner"><div class="spinner"></div></div>`;
+
+            try {
+                const res = await fetch('/api/auth/recommendations', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (res.status === 401) {
+                    handleLogout();
+                    return;
+                }
+
+                const data = await res.json();
+
+                if (data.success) {
+                    allRecommendations = data.recommendations;
+                    updateRecSummary(data.summary);
+                    renderRecommendations(allRecommendations);
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">⚠️</div>
+                            <h3>Error loading recommendations</h3>
+                            <p>${data.message || 'Unknown error'}</p>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                console.error('Error:', err);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <h3>Connection Error</h3>
+                        <p>Could not load recommendations</p>
+                    </div>
+                `;
+            }
+        }
+
+        function updateRecSummary(summary) {
+            document.getElementById('recTotalSavings').textContent = `$${(summary.total_potential_savings || 0).toFixed(2)}`;
+            document.getElementById('recCritical').textContent = summary.by_priority?.critical || 0;
+            document.getElementById('recHigh').textContent = summary.by_priority?.high || 0;
+            document.getElementById('recMedium').textContent = summary.by_priority?.medium || 0;
+            document.getElementById('recLow').textContent = summary.by_priority?.low || 0;
+        }
+
+        function filterRecs(filter) {
+            currentRecFilter = filter;
+            document.querySelectorAll('.rec-filter-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.rec-filter-tab[data-filter="${filter}"]`).classList.add('active');
+
+            let filtered = allRecommendations;
+            if (filter !== 'all') {
+                if (['critical', 'high', 'medium', 'low'].includes(filter)) {
+                    filtered = allRecommendations.filter(r => r.priority === filter);
+                } else {
+                    filtered = allRecommendations.filter(r => r.rec_type === filter);
+                }
+            }
+            renderRecommendations(filtered);
+        }
+
+        function renderRecommendations(recs) {
+            const container = document.getElementById('recommendationsList');
+
+            if (!recs || recs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🎉</div>
+                        <h3>No recommendations</h3>
+                        <p>Your cloud resources are optimized! Check back later.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = recs.map(rec => {
+                const r = rec.resource;
+                const typeIcon = getResourceIcon(r.type);
+                const usageClass = r.usage_status || 'normal';
+
+                return `
+                    <div class="rec-card priority-${rec.priority} status-${rec.rec_status}" onclick="openRecDetail(${rec.rec_id})">
+                        <div class="rec-header">
+                            <div class="rec-badges">
+                                <span class="rec-badge priority-${rec.priority}">${getPriorityIcon(rec.priority)} ${rec.priority.toUpperCase()}</span>
+                                <span class="rec-badge type-${rec.rec_type}">${getTypeLabel(rec.rec_type)}</span>
+                                ${rec.rec_status !== 'pending' ? `<span class="rec-badge">${rec.rec_status}</span>` : ''}
+                            </div>
+                            ${rec.potential_savings > 0 ? `<div class="rec-savings">Save $${rec.potential_savings.toFixed(2)}/mo</div>` : ''}
+                        </div>
+                        <div class="rec-title">${rec.recommendation}</div>
+                        <div class="rec-resource">
+                            <div class="rec-resource-icon">${typeIcon}</div>
+                            <div class="rec-resource-info">
+                                <div class="rec-resource-name">${r.name}</div>
+                                <div class="rec-resource-meta">
+                                    <span>☁️ ${r.provider}</span>
+                                    <span>📍 ${r.region || 'N/A'}</span>
+                                    <span>💰 $${r.daily_cost.toFixed(2)}/day</span>
+                                </div>
+                            </div>
+                            <div class="rec-resource-usage">
+                                <div class="rec-usage-bar">
+                                    <div class="rec-usage-fill ${usageClass}" style="width: ${Math.min(r.cpu_usage, 100)}%"></div>
+                                </div>
+                                <span style="font-size:12px; color:var(--text-secondary)">${r.cpu_usage.toFixed(0)}%</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getResourceIcon(type) {
+            const t = (type || '').toLowerCase();
+            if (t.includes('vm') || t.includes('virtual')) return '🖥️';
+            if (t.includes('storage') || t.includes('blob')) return '💾';
+            if (t.includes('database') || t.includes('sql')) return '🗄️';
+            if (t.includes('web') || t.includes('app')) return '🌐';
+            if (t.includes('function')) return '⚡';
+            if (t.includes('container')) return '📦';
+            return '☁️';
+        }
+
+        function getPriorityIcon(priority) {
+            switch (priority) {
+                case 'critical': return '🔴';
+                case 'high': return '🟠';
+                case 'medium': return '🟡';
+                case 'low': return '🟢';
+                default: return '⚪';
+            }
+        }
+
+        function getTypeLabel(type) {
+            switch (type) {
+                case 'rightsizing': return '📐 Rightsizing';
+                case 'cleanup': return '🧹 Cleanup';
+                case 'scaling': return '📈 Scaling';
+                default: return '💡 Optimization';
+            }
+        }
+
+        function openRecDetail(recId) {
+            selectedRecId = recId;
+            const rec = allRecommendations.find(r => r.rec_id === recId);
+            if (!rec) return;
+
+            const r = rec.resource;
+            const modal = document.getElementById('recDetailModal');
+            const body = document.getElementById('recDetailBody');
+
+            // Generate action steps based on recommendation type
+            const actionSteps = getActionSteps(rec);
+            const impactBenefits = getImpactBenefits(rec);
+
+            body.innerHTML = `
+                <div class="detail-section">
+                    <div class="detail-section-title">📋 Recommendation</div>
+                    <div class="detail-card">
+                        <div class="rec-badges" style="margin-bottom:12px">
+                            <span class="rec-badge priority-${rec.priority}">${getPriorityIcon(rec.priority)} ${rec.priority.toUpperCase()}</span>
+                            <span class="rec-badge type-${rec.rec_type}">${getTypeLabel(rec.rec_type)}</span>
+                        </div>
+                        <p style="color:var(--text-primary); line-height:1.6">${rec.recommendation}</p>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">🖥️ Affected Resource</div>
+                    <div class="detail-card">
+                        <div class="detail-row">
+                            <span class="detail-label">Name</span>
+                            <span class="detail-value">${r.name}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Type</span>
+                            <span class="detail-value">${getResourceIcon(r.type)} ${r.type}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Provider</span>
+                            <span class="detail-value">☁️ ${r.provider}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Region</span>
+                            <span class="detail-value">📍 ${r.region || 'N/A'}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Status</span>
+                            <span class="detail-value">${getStatusBadge(r.status)}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Current Usage</span>
+                            <span class="detail-value">${r.usage_label}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">CPU Usage</span>
+                            <span class="detail-value">${r.cpu_usage.toFixed(1)}%</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Memory Usage</span>
+                            <span class="detail-value">${r.memory_usage.toFixed(1)}%</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Last Active</span>
+                            <span class="detail-value">${r.last_active}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">💰 Cost Analysis</div>
+                    <div class="detail-card">
+                        <div class="detail-row">
+                            <span class="detail-label">Daily Cost</span>
+                            <span class="detail-value">$${r.daily_cost.toFixed(2)}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Monthly Cost</span>
+                            <span class="detail-value">$${r.monthly_cost.toFixed(2)}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Potential Savings</span>
+                            <span class="detail-value" style="color:var(--accent-green); font-size:16px">$${rec.potential_savings.toFixed(2)}/month</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Annual Savings</span>
+                            <span class="detail-value" style="color:var(--accent-green)">$${(rec.potential_savings * 12).toFixed(2)}/year</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">📊 Usage History</div>
+                    <div class="chart-container">
+                        <canvas id="usageChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">🛠️ What To Do</div>
+                    <div class="action-steps">
+                        ${actionSteps.map((step, i) => `
+                            <div class="action-step">
+                                <div class="action-step-number">${i + 1}</div>
+                                <div class="action-step-text">${step}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="impact-box">
+                    <div class="impact-title">✅ How This Helps You</div>
+                    <ul class="impact-list">
+                        ${impactBenefits.map(b => `<li>${b}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            modal.classList.add('active');
+
+            // Create usage chart
+            setTimeout(() => {
+                createUsageChart(rec.usage_history, r);
+            }, 100);
+
+            // Update buttons based on status
+            const applyBtn = document.getElementById('recApplyBtn');
+            const dismissBtn = document.getElementById('recDismissBtn');
+            if (rec.rec_status === 'applied') {
+                applyBtn.textContent = '✓ Applied';
+                applyBtn.disabled = true;
+            } else if (rec.rec_status === 'dismissed') {
+                dismissBtn.textContent = 'Dismissed';
+                dismissBtn.disabled = true;
+            } else {
+                applyBtn.textContent = '✓ Mark as Applied';
+                applyBtn.disabled = false;
+                dismissBtn.textContent = 'Dismiss';
+                dismissBtn.disabled = false;
+            }
+        }
+
+        function getStatusBadge(status) {
+            switch ((status || '').toLowerCase()) {
+                case 'running': return '▶️ Running';
+                case 'stopped': return '⏹️ Stopped';
+                case 'deallocated': return '💤 Deallocated';
+                default: return status || 'Unknown';
+            }
+        }
+
+        function getActionSteps(rec) {
+            const type = rec.rec_type;
+            const r = rec.resource;
+
+            if (type === 'rightsizing') {
+                return [
+                    `Go to your ${r.provider} console and navigate to ${r.name}`,
+                    `Review the current instance size and specifications`,
+                    `Based on ${r.cpu_usage.toFixed(0)}% average CPU usage, consider downsizing to a smaller tier`,
+                    `Test the new configuration with your workload`,
+                    `Monitor performance for 24-48 hours after the change`
+                ];
+            } else if (type === 'cleanup') {
+                return [
+                    `Review if ${r.name} is still needed for your operations`,
+                    `Check if any applications or services depend on this resource`,
+                    `Export any important data if needed`,
+                    `Schedule a maintenance window for deletion`,
+                    `Delete or deallocate the resource to stop charges`
+                ];
+            } else if (type === 'scaling') {
+                return [
+                    `Monitor ${r.name} - it's running at ${r.cpu_usage.toFixed(0)}% CPU`,
+                    `Check for performance bottlenecks or slow response times`,
+                    `Consider enabling auto-scaling to handle demand spikes`,
+                    `Upgrade to a larger instance if sustained high usage`,
+                    `Set up alerts for critical performance thresholds`
+                ];
+            }
+            return [
+                `Review the recommendation details`,
+                `Assess the impact on your workloads`,
+                `Plan and implement the changes`,
+                `Monitor the results`
+            ];
+        }
+
+        function getImpactBenefits(rec) {
+            const type = rec.rec_type;
+            const savings = rec.potential_savings;
+
+            const benefits = [];
+
+            if (savings > 0) {
+                benefits.push(`Save $${savings.toFixed(2)} per month ($${(savings * 12).toFixed(2)}/year)`);
+            }
+
+            if (type === 'rightsizing') {
+                benefits.push('Reduce wastage from over-provisioned resources');
+                benefits.push('Pay only for what you actually use');
+                benefits.push('Better resource utilization across your cloud');
+            } else if (type === 'cleanup') {
+                benefits.push('Eliminate costs from unused resources');
+                benefits.push('Cleaner, easier to manage cloud environment');
+                benefits.push('Reduce security surface by removing unused services');
+            } else if (type === 'scaling') {
+                benefits.push('Prevent performance issues and downtime');
+                benefits.push('Better user experience with faster response times');
+                benefits.push('Avoid emergency scaling costs');
+            }
+
+            benefits.push('Improved cloud efficiency and governance');
+            return benefits;
+        }
+
+        function createUsageChart(history, resource) {
+            const ctx = document.getElementById('usageChart');
+            if (!ctx) return;
+
+            if (usageChart) {
+                usageChart.destroy();
+            }
+
+            const labels = history.length > 0 
+                ? history.map(h => h.timestamp || 'N/A')
+                : ['Now'];
+            const cpuData = history.length > 0 
+                ? history.map(h => h.cpu)
+                : [resource.cpu_usage];
+            const memData = history.length > 0 
+                ? history.map(h => h.memory)
+                : [resource.memory_usage];
+
+            usageChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'CPU %',
+                            data: cpuData,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59,130,246,0.1)',
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Memory %',
+                            data: memData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16,185,129,0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { color: '#94a3b8' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: 'rgba(51,65,85,0.5)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { color: 'rgba(51,65,85,0.5)' },
+                            ticks: { color: '#94a3b8', maxRotation: 45 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function closeRecModal() {
+            document.getElementById('recDetailModal').classList.remove('active');
+            selectedRecId = null;
+        }
+
+        async function applyRec() {
+            if (!selectedRecId) return;
+            await updateRecStatus(selectedRecId, 'applied');
+        }
+
+        async function dismissRec() {
+            if (!selectedRecId) return;
+            await updateRecStatus(selectedRecId, 'dismissed');
+        }
+
+        async function updateRecStatus(recId, action) {
+            try {
+                const res = await fetch(`/api/auth/recommendations/${recId}/action`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ action })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    closeRecModal();
+                    loadRecommendations();
+                } else {
+                    alert(data.message || 'Failed to update');
+                }
+            } catch (err) {
+                alert('Error updating recommendation');
             }
         }
         
